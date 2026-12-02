@@ -287,6 +287,14 @@ final class SGA_Core {
             }
             return $choice;
         }
+        // Premier relevé au départ (QG) : sur une boucle, le départ est aussi l'arrivée et parfois
+        // un point de passage (ex. 500 = 350 + boucle). Sans historique, on ne crédite pas de km :
+        // un coureur qui allume sa balise au QG sans être parti ne doit pas apparaître en tête.
+        foreach ($candidates as $c) {
+            if ($c['km'] <= 5.0) {
+                return $c;
+            }
+        }
         $guess = min($total_km, max(0, $elapsed_hours) * 20.0);
         usort($candidates, static fn($a, $b) => abs($a['km'] - $guess) <=> abs($b['km'] - $guess));
         return $candidates[0];
