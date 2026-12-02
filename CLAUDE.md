@@ -34,8 +34,12 @@ Revenir en arrière = `git revert` + nouvelle version supérieure (on ne republi
 
 ## Règles métier à préserver
 - Le km d'un coureur ne recule jamais ; premier passage « en avant » pour les allers-retours.
-- Saut > 45 km/h + 5 km confirmé sur 2 relevés = raccourci (« Parcours écourté » au-delà de 10 km) ;
-  retour durable sur la partie sautée = erreur de direction, saut annulé.
+- Saut > 45 km/h + 5 km confirmé sur 2 relevés = partie du tracé non parcourue ; au-delà de 10 km → « DNF »
+  (terme des courses : ne remplit pas les conditions de finisher ; l'organisation ne propose jamais de raccourci).
+  Retour durable sur la partie sautée = erreur de direction, saut annulé.
+- DNF rentré au QG (arrivée atteinte, < 20 km roulés sur le tracé depuis le saut) : km affiché = dernier point
+  sur le tracé avant le saut ; sinon km atteint + « ≈ N km non parcourus ».
+- Premier relevé au départ = 0 km (balise allumée au QG sans être parti → non-partant, pas 1er).
 - Arrivée : ≤ 350 m de la fin du tracé après ≥ 97 % du parcours.
 - L'organisation (tag « Équipe », > 2 parcours) est exclue.
 - Aucun nom de coureur dans l'URL : le visiteur choisit dans la page (localStorage).

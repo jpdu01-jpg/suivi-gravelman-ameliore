@@ -283,7 +283,7 @@
     const renderStats = (counts) => {
       const items = [
         ['Engagés', counts.total], ['Arrivés', counts.finished], ['En course', counts.racing + counts.stale],
-        ['Écourtés', counts.short], ['Abandons', counts.dnf], ['Non-partants', counts.non_starters],
+        ['DNF', counts.dnf], ['Non-partants', counts.non_starters],
       ].filter(([label, value]) => value || ['Engagés', 'Arrivés', 'En course'].includes(label));
       el.stats.style.gridTemplateColumns = `repeat(${items.length}, 1fr)`;
       el.stats.innerHTML = items.map(([label, value]) => `<div><strong>${value ?? 0}</strong><span>${label}</span></div>`).join('');

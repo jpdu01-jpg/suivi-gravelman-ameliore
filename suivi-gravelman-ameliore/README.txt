@@ -50,7 +50,7 @@ club      (facultatif) Badge affiché à côté des coureurs suivis (par défaut
 - Le km de chaque coureur ne recule jamais ; les allers-retours et boucles sont gérés.
 - Arrivée : coureur à moins de 350 m de l'arrivée après avoir couvert le parcours.
 - « Signal perdu » : pas de position depuis 45 min.
-- « Parcours écourté » : saut de plus de 10 km sur le tracé (raccourci), confirmé sur deux relevés.
+- « DNF » : plus de 10 km du tracé non parcourus (raccourci ou retour direct au QG), confirmé sur deux relevés, ou abandon officiel.
   Une erreur de direction suivie d'un demi-tour est reconnue et n'est pas pénalisée.
 - Si la page est créée en cours ou après l'épreuve, l'historique est reconstitué automatiquement
   (quelques minutes, la progression s'affiche en en-tête).

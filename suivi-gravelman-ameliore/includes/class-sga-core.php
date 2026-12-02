@@ -436,6 +436,7 @@ final class SGA_Core {
             if (!empty($rider['ts']) && $pos['ts'] <= $rider['ts']) {
                 continue;
             }
+            $jumped = false;
             $candidates = self::candidates($route, $pos['lat'], $pos['lon']);
             $choice = self::choose_km(
                 $candidates,
@@ -480,7 +481,12 @@ final class SGA_Core {
                         $choice = null; // on garde l'ancien km en attendant confirmation
                     } else {
                         $rider['skipped_km'] = round(($rider['skipped_km'] ?? 0) + $pending['skipped'], 1);
-                        $rider['jumps'][] = ['from' => (float) $rider['km'], 'to' => $choice['km'], 'skipped' => $pending['skipped']];
+                        if (!empty($rider['jumps'])) {
+                            $rider['jumps'][count($rider['jumps']) - 1]['ridden_after'] = (float) ($rider['ridden'] ?? 0.0);
+                        }
+                        $rider['jumps'][] = ['from' => (float) $rider['km'], 'to' => $choice['km'], 'skipped' => $pending['skipped'], 'on' => (float) ($rider['on_km'] ?? $rider['km'])];
+                        $rider['ridden'] = 0.0; // km roulés sur le tracé depuis ce saut
+                        $jumped = true;
                         unset($rider['pending']);
                     }
                 } else {
@@ -492,8 +498,15 @@ final class SGA_Core {
             $rider['lon'] = $pos['lon'];
             $rider['speed'] = $pos['speed'];
             if ($choice !== null) {
-                $rider['km'] = round(min($total, $choice['km']), 3);
+                $new_km = round(min($total, $choice['km']), 3);
+                if ($choice['off'] <= 1.0 && isset($rider['km'], $rider['off']) && $rider['off'] <= 1.0 && empty($rider['pending']) && !$jumped) {
+                    $rider['ridden'] = ($rider['ridden'] ?? 0.0) + max(0.0, $new_km - (float) $rider['km']);
+                }
+                $rider['km'] = $new_km;
                 $rider['off'] = round($choice['off'], 3);
+                if ($choice['off'] <= 1.0) {
+                    $rider['on_km'] = $rider['km']; // dernier km réellement sur le tracé
+                }
             } elseif (!isset($rider['km'])) {
                 $rider['km'] = 0.0;
             }
@@ -549,6 +562,27 @@ final class SGA_Core {
      * Classement
      * ---------------------------------------------------------------- */
 
+    /** Km d'abandon si le dernier saut mène directement à l'arrivée (retour au QG), sinon null. */
+    public static function return_to_finish(array $rider, array $route): ?float {
+        if (empty($rider['jumps'])) {
+            return null;
+        }
+        $total = (float) $route['distance_km'];
+        $at_finish = !empty($rider['finish_ts']) || (float) ($rider['km'] ?? 0) >= $total - 2.0;
+        // Moins de 20 km roulés sur le tracé après le dernier saut = retour direct au QG.
+        // Un coureur dévié qui a ensuite repris le parcours (ex. route fermée) reste « Parcours écourté ».
+        if (!$at_finish || (float) ($rider['ridden'] ?? 0.0) >= 20.0) {
+            return null;
+        }
+        // On remonte les sauts tant que le coureur n'a presque pas roulé sur le tracé entre deux sauts.
+        $jumps = array_values($rider['jumps']);
+        $i = count($jumps) - 1;
+        while ($i > 0 && (float) ($jumps[$i - 1]['ridden_after'] ?? 0.0) < 20.0) {
+            $i--;
+        }
+        return min((float) $jumps[$i]['from'], (float) ($jumps[$i]['on'] ?? $jumps[$i]['from']));
+    }
+
     public static function build_ranking(array $racers, array $state, array $statuses, array $route, int $start_ts, int $now): array {
         $total = (float) $route['distance_km'];
         $capture_ts = 0;
@@ -572,10 +606,17 @@ final class SGA_Core {
             $km = isset($rider['km']) ? (float) $rider['km'] : null;
 
             $skipped = (float) ($rider['skipped_km'] ?? 0);
+            $return = null;
             if (preg_match('/DNF|ABANDON|ABD|DSQ|DISQ/', $official)) {
                 $key = 'dnf';
             } elseif ($skipped >= 10) {
-                $key = 'short';
+                // Plus de 10 km du tracé non parcourus (progression impossible à vélo, confirmée sur 2 relevés) :
+                // pas finisher → DNF. S'il est rentré directement au QG, km = dernier point sur le tracé.
+                $key = 'dnf';
+                $return = self::return_to_finish($rider, $route);
+                if ($return !== null) {
+                    $km = $return;
+                }
             } elseif (!empty($rider['finish_ts'])) {
                 $key = 'finish';
             } elseif (preg_match('/DNS|NON.?PARTANT/', $official)) {
@@ -604,11 +645,11 @@ final class SGA_Core {
                     'racing'  => 'En course',
                     'stale'   => 'Signal perdu',
                     'short'   => 'Parcours écourté',
-                    'dnf'     => 'Abandon',
+                    'dnf'     => 'DNF',
                     'dns'     => 'Non-partant',
                     'waiting' => 'En attente',
                 ][$key],
-                'skipped_km'      => $skipped >= 10 ? round($skipped) : null,
+                'skipped_km'      => $skipped >= 10 && $return === null ? round($skipped) : null,
                 'distance_km'     => $km !== null ? round($km, 1) : null,
                 'remaining_km'    => $km !== null ? round(max(0, $total - $km), 1) : null,
                 'progress'        => $km !== null && $total > 0 ? round(100 * $km / $total, 1) : null,
