@@ -39,7 +39,9 @@ printf("Tracé : %s — %.1f km, %d points, boucle=%s\n", $route['name'], $route
 
 $racers = SGA_Core::select_racers($activities, $key);
 echo count($racers) . " coureurs retenus\n";
-$start = strtotime($stage['begin']);
+$event = json("$B/events/" . ($stage['eventId'] ?? 0));
+$start = strtotime(SGA_Core::race_begin($stage['begin'], (string) ($event['begin'] ?? '')));
+echo 'Départ : ' . date('c', $start) . "\n";
 $end = min(time(), strtotime($stage['end']) + 6 * 3600);
 $fetch = static fn(int $ts) => SGA_Core::positions_from_snapshot(json("$B/data/snap/stage/$stage_id?chunkNumber=" . intdiv($ts, 10) . "&raceAgainstTime=false"));
 

@@ -26,6 +26,20 @@ final class SGA_Core {
      * Paramètres
      * ---------------------------------------------------------------- */
 
+    /**
+     * Heure de départ réelle : DotVision saisit parfois l'étape en retard sur l'épreuve
+     * (Marseille 2026 : étape le samedi 8 h, épreuve et départ réel le vendredi 6 h).
+     * On prend alors le début de l'épreuve, s'il précède l'étape de moins de 3 jours.
+     */
+    public static function race_begin(string $stage_begin, string $event_begin): string {
+        $stage = strtotime($stage_begin);
+        $event = strtotime($event_begin);
+        if ($stage && $event && $event < $stage && $stage - $event <= 3 * 86400) {
+            return $event_begin;
+        }
+        return $stage_begin;
+    }
+
     /** Extrait l'identifiant d'étape DotVision d'une URL de suivi (…/play?s=256059) ou d'un nombre. */
     public static function stage_id_from_url(string $url): ?int {
         $url = trim($url);

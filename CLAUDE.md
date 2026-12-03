@@ -40,6 +40,8 @@ Revenir en arrière = `git revert` + nouvelle version supérieure (on ne republi
 - DNF rentré au QG (arrivée atteinte, < 20 km roulés sur le tracé depuis le saut) : km affiché = dernier point
   sur le tracé avant le saut ; sinon km atteint + « ≈ N km non parcourus ».
 - Premier relevé au départ = 0 km (balise allumée au QG sans être parti → non-partant, pas 1er).
+- Départ = début de l'étape DotVision, ou début de l'épreuve s'il est plus tôt (< 3 jours) : l'étape est parfois mal saisie
+  (Marseille 2026 : étape samedi 8 h, départ réel vendredi 6 h).
 - Arrivée : ≤ 350 m de la fin du tracé après ≥ 97 % du parcours.
 - L'organisation (tag « Équipe », > 2 parcours) est exclue.
 - Aucun nom de coureur dans l'URL : le visiteur choisit dans la page (localStorage).
